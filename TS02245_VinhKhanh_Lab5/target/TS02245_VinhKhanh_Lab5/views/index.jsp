@@ -1,251 +1,223 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ page isELIgnored="false" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ page isELIgnored="false" %>
+
 <!DOCTYPE html>
 <html lang="vi">
 
 <head>
     <meta charset="UTF-8">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Find-System Lab 5</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
-          integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
-          crossorigin="anonymous" referrerpolicy="no-referrer"/>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/js/bootstrap.min.js"
-            integrity="sha512-nKXmKvJyiGQy343jatQlzDprflyB5c+tKCzGP3Uq67v+lmzfnZUi/ZT+fc6ITZfSC5HhaBKUIvr/nTLCV+7F+Q=="
-            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <title>Find-System</title>
     <style>
-        /* Thiết lập Sidebar cố định bên trái */
         .sidebar {
             min-height: 100vh;
             background-color: #212529;
-            position: fixed;
-            width: 250px;
+            width: 280px;
+            flex-shrink: 0;
         }
 
         .sidebar a {
             color: #adb5bd;
             text-decoration: none;
-            padding: 15px 20px;
+            padding: 10px 20px;
             display: block;
-            transition: 0.3s;
         }
 
-        .sidebar a:hover,
-        .sidebar a.active {
-            background-color: #343a40;
-            color: #fff;
-            border-left: 4px solid #0d6efd;
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #0d6efd;
+            color: white;
         }
 
-        /* Nội dung chính bên phải */
         .main-content {
-            margin-left: 250px;
-            padding: 30px;
-            width: calc(100% - 250px);
+            flex-grow: 1;
+            padding: 20px;
         }
     </style>
 </head>
 
 <body>
+<c:url var="url" value="/find"/>
 
-<i>${message}</i>
-<c:url var="url" value="find"/>
 <div class="d-flex">
-    <div class="sidebar">
-        <div class="text-white text-center py-4 border-bottom border-secondary mb-3">
-            <h2>Find-System</h2>
-            <div class="text-white text-center py-4 border-bottom border-secondary mb-3">
-                <h4>Tổng số lượt truy cập: ${applicationScope.visitors}</h4>
+    <div class="sidebar p-3 text-white">
+        <h3 class="text-center">Find-System</h3>
+        <hr>
+        <div class="mb-3 text-center">
+            <small>Lượt truy cập: ${applicationScope.visitors}</small>
+        </div>
+
+        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist">
+            <a class="nav-link ${activeTab == 'userTab' || empty activeTab ? 'active' : ''}"
+               id="tab-user" data-bs-toggle="pill" href="#findUser" role="tab">
+                <i class="bi bi-person me-2"></i> Tìm kiếm User
+            </a>
+
+            <a class="nav-link ${activeTab == 'videoTab' ? 'active' : ''}"
+               id="tab-video" data-bs-toggle="pill" href="#findVideo" role="tab">
+                <i class="bi bi-film me-2"></i> Tìm kiếm Video
+            </a>
+
+            <a class="nav-link" id="tab-top10" data-bs-toggle="pill" href="#findTop10video" role="tab">
+                <i class="bi bi-heart me-2"></i> Top 10 Yêu thích
+            </a>
+
+            <a class="nav-link" id="tab-dislike" data-bs-toggle="pill" href="#findTop10dislike" role="tab">
+                <i class="bi bi-hand-thumbs-down me-2"></i> Top 10 Không thích
+            </a>
+
+            <a class="nav-link ${activeTab == 'shareTab' ? 'active' : ''}"
+               id="tab-share" data-bs-toggle="pill" href="#findShare" role="tab">
+                <i class="bi bi-share me-2"></i> Video được chia sẻ
+            </a>
+
+            <a class="nav-link" id="tab-detail" data-bs-toggle="pill" href="#findVideoDetail" role="tab">
+                <i class="bi bi-list-task me-2"></i> Báo cáo chi tiết
+            </a>
+        </div>
+
+        <hr>
+
+        <c:if test="${not empty sessionScope.user}">
+            <div class="mt-auto">
+                <p>Xin chào, <strong>${sessionScope.user.fullname}</strong></p>
+                <c:if test="${sessionScope.user.admin}">
+                    <a href="${pageContext.request.contextPath}/crud/index"
+                       class="btn btn-sm btn-outline-light w-100 mb-2">Quản trị</a>
+                </c:if>
+                <a href="${pageContext.request.contextPath}/logout" class="btn btn-sm btn-danger w-100">Đăng xuất</a>
             </div>
-        </div>
-
-        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-            <a class="nav-link ${activeTab == 'userTab' || empty activeTab ? 'active' : ''}" id="tab-home"
-               data-bs-toggle="pill" href="#findUser" role="tab">
-                <i class="bi bi-house-door me-2"></i> Tìm kiếm Người Dùng
-            </a>
-            <a class="nav-link ${activeTab == 'videoTab' ? 'active' : ''}" id="tab-2024" data-bs-toggle="pill"
-               href="#findVideo" role="tab">
-                <i class="bi bi-calendar-event me-2"></i>Tìm kiếm video
-            </a>
-            <a class="nav-link" id="tab-report" data-bs-toggle="pill" href="#findTop10video" role="tab">
-                <i class="bi bi-bar-chart me-2"></i> Top10 video yêu thích
-            </a>
-            <a class="nav-link" id="tab-report" data-bs-toggle="pill" href="#findTop10dislike" role="tab">
-                <i class="bi bi-bar-chart me-2"></i> Top10 Video không ai thích
-            </a>
-            <a class="nav-link" id="tab-report" data-bs-toggle="pill" href="#findShare" role="tab">
-                <i class="bi bi-bar-chart me-2"></i> Video được chia sẽ năm 2024
-            </a>
-            <a class="nav-link" id="tab-report" data-bs-toggle="pill" href="#findVideoDetail" role="tab">
-                <i class="bi bi-bar-chart me-2"></i> Video chi tiết
-            </a>
-            <c:if test="${empty sessionScope.user}">
-                <a href="${pageContext.request.contextPath}/${url}/login">Đăng nhập</a>
-            </c:if>
-
-            <!-- =======================
-                 2. ĐÃ ĐĂNG NHẬP
-            ========================== -->
-            <c:if test="${not empty sessionScope.user}">
-
-                <!-- Chào người dùng -->
-                <span style="margin-left:20px; color:yellow;">
-                Xin chào, ${sessionScope.user.fullname}
-            </span>
-
-                <!-- ADMIN (role = true) -->
-                <c:if test="${sessionScope.user.admin == true}">
-                    <a href="${pageContext.request.contextPath}/crud/index">
-                        Quản trị hệ thống
-                    </a>
-                </c:if>
-
-                <!-- PHÓNG VIÊN (role = false) -->
-                <c:if test="${sessionScope.user.admin == false}">
-                    <a href="${pageContext.request.contextPath}/find/index">
-                        Trang phóng viên
-                    </a>
-                </c:if>
-
-                <!-- Logout -->
-                <%--                <a href="${pageContext.request.contextPath}/logout">Đăng xuất</a>--%>
-
-            </c:if>
-
-        </div>
+        </c:if>
+        <c:if test="${empty sessionScope.user}">
+            <a href="${pageContext.request.contextPath}/views/login.jsp" class="btn btn-primary w-100">Đăng nhập</a>
+        </c:if>
     </div>
 
     <div class="main-content">
-        <div class="tab-content" id="v-pills-tabContent">
+        <c:if test="${not empty message}">
+            <div class="alert alert-info">${message}</div>
+        </c:if>
 
-            <div class="tab-pane fade ${activeTab == 'userTab' || empty activeTab ? 'show active' : ''}"
-                 id="findUser" role="tabpanel">
-                <form action="${pageContext.request.contextPath}/${url}/user" method="POST" class="d-flex">
-                    <div class="input-group">
-                        <input type="text" name="userId" class="form-control" placeholder="Nhập ID người dùng..."
-                               required>
-                        <button type="submit" class="btn btn-primary">Tìm</button>
-                        <input type="hidden" name="currentTab" value="userTab">
-                    </div>
+        <div class="tab-content">
+
+            <div class="tab-pane fade ${activeTab == 'userTab' || empty activeTab ? 'show active' : ''}" id="findUser">
+                <h3>Tìm kiếm người dùng</h3>
+                <form action="${url}/user" method="POST" class="d-flex mb-3">
+                    <input type="text" name="userId" class="form-control me-2" placeholder="Nhập ID hoặc Email..."
+                           required>
+                    <input type="hidden" name="currentTab" value="userTab">
+                    <button type="submit" class="btn btn-primary">Tìm</button>
                 </form>
-                <br>
-                <table class="table">
-                    <thead>
-                    <tr>
-                        <th scope="col">Id</th>
-                        <th scope="col">Fullname</th>
-                        <th scope="col">Email</th>
-                        <th scope="col">Role</th>
 
-                    </tr>
-                    </thead>
-                    <tr>
-                        <td style="padding:10px;">${u.id}</td>
-                        <td style="padding:10px;">${u.fullname}</td>
-                        <td style="padding:10px;">${u.email}</td>
-
-                        <td style="padding:10px;">
-                            ${u.admin?'Admin':'User'}
-                        </td>
-
-
-                    </tr>
-                    </tbody>
-
-                </table>
+                <c:if test="${not empty u.id}">
+                    <table class="table table-bordered">
+                        <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Fullname</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>${u.id}</td>
+                            <td>${u.fullname}</td>
+                            <td>${u.email}</td>
+                            <td>${u.admin ? 'Admin' : 'User'}</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </c:if>
             </div>
 
-            <div class="tab-pane fade ${activeTab == 'videoTab' ? 'show active' : ''}" id="findVideo"
-                 role="tabpanel">
-                <form action="${pageContext.request.contextPath}/${url}/video" method="POST" class="d-flex">
-                    <div class="input-group">
-                        <input type="text" name="vKey" class="form-control" placeholder="Tìm kiếm video...."
-                               required>
-                        <button type="submit" class="btn btn-primary">Tìm</button>
-                        <input type="hidden" name="currentTab" value="videoTab">
-                    </div>
-                    <br>
+            <div class="tab-pane fade ${activeTab == 'videoTab' ? 'show active' : ''}" id="findVideo">
+                <h3>Tìm kiếm Video</h3>
+                <form action="${url}/video" method="POST" class="d-flex mb-3">
+                    <input type="text" name="vKey" class="form-control me-2" placeholder="Nhập từ khóa..." required>
+                    <input type="hidden" name="currentTab" value="videoTab">
+                    <button type="submit" class="btn btn-primary">Tìm</button>
                 </form>
-                <table class="table">
+
+                <table class="table table-striped">
                     <thead>
                     <tr>
-                        <th scope="col">Id</th>
-                        <th scope="col">Video</th>
-
+                        <th>Id</th>
+                        <th>Tiêu đề video</th>
                     </tr>
                     </thead>
+                    <tbody>
                     <c:forEach var="v" items="${Videos}">
                         <tr>
-                            <td style="padding:10px;">${v.id}</td>
-                            <td style="padding:10px;">${v.title}</td>
+                            <td>${v.id}</td>
+                            <td>${v.title}</td>
                         </tr>
                     </c:forEach>
                     </tbody>
-
                 </table>
             </div>
 
-            <div class="tab-pane fade" id="findTop10video" role="tabpanel">
-                <table class="table">
+            <div class="tab-pane fade" id="findTop10video">
+                <h3>Top 10 Video Yêu Thích</h3>
+                <table class="table table-hover">
                     <thead>
                     <tr>
-                        <th scope="col">Tên video</th>
-                        <th scope="col">Lượt Xem</th>
-                        <th scope="col">Lượt thích</th>
-
-
+                        <th>Tiêu đề</th>
+                        <th>Lượt xem</th>
+                        <th>Lượt thích</th>
                     </tr>
                     </thead>
                     <tbody>
                     <c:forEach var="v" items="${Top10}">
                         <tr>
                             <td>${v.title}</td>
-                            <td>${v.views} lượt xem</td>
-                            <td>
-                                <span class="badge">${v.favorites.size()}❤️</span>
-                            </td>
+                            <td>${v.views}</td>
+                            <td><span class="badge bg-danger">${v.favorites.size()} <i
+                                    class="bi bi-heart-fill"></i></span></td>
                         </tr>
                     </c:forEach>
                     </tbody>
-
                 </table>
             </div>
 
-            <div class="tab-pane fade" id="findTop10dislike" role="tabpanel">
-                <table class="table">
+            <div class="tab-pane fade" id="findTop10dislike">
+                <h3>Top 10 Video Ít Tương Tác</h3>
+                <table class="table table-hover">
                     <thead>
                     <tr>
-                        <th scope="col">Tên video</th>
-                        <th scope="col">Lượt Xem</th>
+                        <th>Tiêu đề</th>
+                        <th>Lượt xem</th>
                     </tr>
                     </thead>
                     <tbody>
                     <c:forEach var="v" items="${Top10dislike}">
                         <tr>
                             <td>${v.title}</td>
-                            <td>${v.views} lượt xem</td>
+                            <td>${v.views}</td>
                         </tr>
                     </c:forEach>
                     </tbody>
-
                 </table>
             </div>
 
-            <div class="tab-pane fade" id="findShare" role="tabpanel">
+            <div class="tab-pane fade ${activeTab == 'shareTab' ? 'show active' : ''}" id="findShare">
+                <h3>Video được chia sẻ theo năm</h3>
+                <form action="${url}/share" method="POST" class="d-flex mb-3" style="max-width: 400px;">
+                    <input type="number" name="year" value="${selectedYear}" class="form-control me-2"
+                           placeholder="Nhập năm (VD: 2024)" required>
+                    <input type="hidden" name="currentTab" value="shareTab">
+                    <button type="submit" class="btn btn-success">Lọc</button>
+                </form>
 
-                <table class="table">
+                <table class="table table-bordered">
                     <thead>
                     <tr>
                         <th>Tiêu đề</th>
                         <th>Lượt xem</th>
                         <th>Mô tả</th>
-                        <th>Hình ảnh</th>
+                        <th>Poster</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -254,33 +226,22 @@
                             <td>${item.title}</td>
                             <td>${item.views}</td>
                             <td>${item.description}</td>
-                            <td>
-                                <img src="${item.poster}" width="100">
-                            </td>
+                            <td><img src="${item.poster}" width="80" alt="Poster"></td>
                         </tr>
                     </c:forEach>
                     </tbody>
                 </table>
             </div>
 
-            <div class="tab-pane fade" id="findVideoDetail" role="tabpanel">
-                <h3>Báo cáo tổng hợp chia sẻ</h3>
-                <form action="${pageContext.request.contextPath}/${url}/user" method="POST" class="d-flex">
-                    <div class="input-group">
-                        <input type="text" name="year" class="form-control"
-                               placeholder="Nhập năm mà các vidoe được chia sẽ..."
-                               required>
-                        <button type="submit" class="btn btn-primary">Tìm</button>
-                    </div>
-                </form>
+            <div class="tab-pane fade" id="findVideoDetail">
                 <h3>${titleDetail}</h3>
-                <table class="table">
+                <table class="table table-bordered table-striped">
                     <thead>
                     <tr>
-                        <th>Tiêu đề</th>
-                        <th>Lượt chia sẻ</th>
-                        <th>Ngày đầu</th>
-                        <th>Ngày cuối</th>
+                        <th>Tiêu đề Video</th>
+                        <th>Tổng lượt chia sẻ</th>
+                        <th>Ngày chia sẻ đầu tiên</th>
+                        <th>Ngày chia sẻ cuối cùng</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -300,7 +261,6 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-
 </html>
